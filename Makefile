@@ -1,0 +1,18 @@
+-include .env
+export
+
+.PHONY: configure-poetry
+configure-poetry:
+	poetry config virtualenvs.in-project true \
+	&& poetry config virtualenvs.options.always-copy true \
+	&& poetry config virtualenvs.create true \
+
+
+.PHONY: install
+install:
+	make configure-poetry && poetry install --no-root --all-extras
+
+
+.PHONY: run
+run:
+	poetry run python -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
