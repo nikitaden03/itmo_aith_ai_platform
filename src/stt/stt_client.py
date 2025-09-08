@@ -1,18 +1,16 @@
+from pathlib import Path
+
+from speechkit import configure_credentials, creds, model_repository
+from speechkit.stt import AudioProcessingType
 
 from src.settings import SttSettings
-from speechkit import configure_credentials, creds, model_repository, AudioProcessingType
-from pathlib import Path
 
 
 class SttClient:
     def __init__(self, settings: SttSettings):
-        configure_credentials(
-            yandex_credentials=creds.YandexCredentials(
-                api_key=settings.api_key
-            )
-        )
+        configure_credentials(yandex_credentials=creds.YandexCredentials(api_key=settings.api_key))
         self.model = model_repository.recognition_model()
-        self.model.model = settings.api_key
+        self.model.model = settings.model_name
         self.model.language = settings.language
         self.model.audio_processing_type = AudioProcessingType.Full
 

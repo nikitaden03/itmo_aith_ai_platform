@@ -2,6 +2,7 @@ import json
 import logging
 from collections.abc import Iterator
 from typing import Any
+from time import sleep
 
 from confluent_kafka import Consumer, KafkaError
 
@@ -12,7 +13,10 @@ logger = logging.getLogger(__name__)
 
 class KafkaConsumerClient:
     def __init__(self, consumer_settings: ConsumerSettings) -> None:
-        self.consumer = Consumer(**consumer_settings.as_config())
+        cfg = consumer_settings.as_config()
+        topic = cfg.pop("topic")
+        self.consumer = Consumer(**cfg)
+        self.subscribe_to_topic(topic)
 
     def subscribe_to_topic(self, topic: str):
         self.consumer.subscribe([topic])
@@ -48,3 +52,13 @@ class KafkaConsumerClient:
         except Exception as e:
             logger.exception("Error: %s", e)
             raise e
+
+
+class DebugKafkaConsumerClient:
+    def __init__(self, consumer_settings: ConsumerSettings):
+        pass
+
+    def consume_messages(self) -> Iterator[dict[str, Any]]:
+        while True:
+            yield {"user_id": "1", "audio_id": "2", "request_type": "GENERAL"}
+            sleep(30)

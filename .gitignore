@@ -40,3 +40,8 @@ htmlcov/
 cobertura.xml
 
 **/*.trash**/**
+.data/* */
+stt_test
+.data/test.mp3
+.gitignore
+stt_test.ipynb

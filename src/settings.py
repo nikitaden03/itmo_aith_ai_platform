@@ -35,5 +35,19 @@ class SttSettings(BaseSettings):
     )
 
     api_key: str = pydantic.Field()
-    language: str = "ru-RU"
-    model_name: str = "general"
+    language: str = pydantic.Field(default="ru-RU")
+    model_name: str = pydantic.Field(default="general")
+
+
+class GPTSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        extra="ignore",
+        env_file=Path.cwd() / ".env",
+        env_prefix="GPT_",
+        case_sensitive=False,
+    )
+
+    folder_id: str = pydantic.Field()
+    auth: str = pydantic.Field()
+    model_name: str = pydantic.Field(default="yandexgpt")
+    temperature: float = pydantic.Field(default=0.5)

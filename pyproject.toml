@@ -16,6 +16,8 @@ pydantic-settings = "^2.10"
 yandex-speechkit = "^1.5"
 notebook = "^7.4.5"
 ffmpeg-python = "^0.2"
+yandex_cloud_ml_sdk = "^0.15"
+fastapi = "^0.116"
 
 [tool.poetry.group.dev.dependencies]
 lintrunner = "^0.12.7"

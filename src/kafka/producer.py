@@ -21,3 +21,11 @@ class KafkaProducerClient:
             self.producer.flush()
         except Exception as e:
             logger.exception("Error: %s", e)
+
+
+class DebugKafkaProducerClient:
+    def __init__(self, producer_settings: ProducerSettings) -> None:
+        pass
+
+    def produce_message(self, message: dict[str, Any]) -> None:
+        logger.warning(message)

@@ -4,12 +4,13 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from src.gpt.dummy import get_feedback
-from src.kafka.consumer import KafkaConsumerClient
-from src.kafka.producer import KafkaProducerClient
-from src.settings import ConsumerSettings, ProducerSettings, SttSettings
+from src.gpt.ygpt_client import YGPTClient
+from src.kafka.consumer import DebugKafkaConsumerClient
+from src.kafka.producer import DebugKafkaProducerClient
+from src.settings import ConsumerSettings, GPTSettings, ProducerSettings, SttSettings
 from src.stt.stt_client import SttClient
 from src.stt.utils import get_audio_by_id
+from fastapi import FastAPI
 
 logger = logging.getLogger(__name__)
 
@@ -27,18 +28,21 @@ def retry(func: Any, callback: Any, retry_numer: int = 3) -> Any:
             return ERROR_RESULT
 
 
-def main() -> None:
+def run() -> None:
     logger.info("Init consumer")
-    consumer = KafkaConsumerClient(ConsumerSettings())
+    consumer = DebugKafkaConsumerClient(ConsumerSettings())
 
     logger.info("Init producer")
-    producer = KafkaProducerClient(ProducerSettings())
+    producer = DebugKafkaProducerClient(ProducerSettings())
 
     logger.info("Init STT")
     stt_client = SttClient(SttSettings())
 
+    logger.info("Init YGPT")
+    gpt_client = YGPTClient(GPTSettings())
+
     for new_message in consumer.consume_messages():
-        user_id, audio_id, text = new_message["user_id"], new_message["audio_id"], new_message["request_message"]
+        user_id, audio_id, text = new_message["user_id"], new_message["audio_id"], new_message["request_type"]
 
         temp_dir = tempfile.TemporaryDirectory()
         temp_name = Path(temp_dir.name)
@@ -68,7 +72,16 @@ def main() -> None:
             continue
 
         logger.info("Generate feedback: %s", audio_id)
-        feedback = get_feedback(audio_text, text)
+        feedback = retry(
+            func=partial(gpt_client.generate, speech=audio_text, user_request=text),
+            callback=partial(
+                producer.produce_message,
+                message={"result": "ERROR", "user_id": user_id, "error_msg": "GENERATE_FEEDBACK"},
+            ),
+            retry_numer=3,
+        )
+        if feedback == ERROR_RESULT:
+            continue
 
         logger.info("Send feedback for user: %s", user_id)
         producer.produce_message({"result": "SUCCESS", "user_id": user_id, "feedback": feedback})
@@ -78,5 +91,12 @@ def main() -> None:
     logger.info("Start main loop")
 
 
-if __name__ == "__main__":
-    main()
+async def startup_event():
+    await run()
+
+
+app = FastAPI(
+    title="ai_platform",
+    version="0.1.0",
+    on_startup=[startup_event]
+)
