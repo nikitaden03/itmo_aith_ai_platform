@@ -14,10 +14,10 @@ class KafkaProducerClient:
         cfg = producer_settings.as_config()
         self.topic = cfg.pop("topic")
         self.producer = Producer(**cfg)
-    
+
     def produce_message(self, message: dict[str, Any]) -> None:
         try:
-            self.producer.produce(self.topic, json.dumps(message).encode('utf-8'))
+            self.producer.produce(self.topic, json.dumps(message).encode("utf-8"))
             self.producer.flush()
         except Exception as e:
-            logger.error("Error: %s", e)
+            logger.exception("Error: %s", e)

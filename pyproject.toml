@@ -13,6 +13,86 @@ confluent-kafka = "^2.6"
 requests = "^2.32"
 pydantic = "^2.11"
 pydantic-settings = "^2.10"
+yandex-speechkit = "^1.5"
+notebook = "^7.4.5"
+ffmpeg-python = "^0.2"
+
+[tool.poetry.group.dev.dependencies]
+lintrunner = "^0.12.7"
+lintrunner-adapters = "^0.12.4"
+
+[tool.ruff]
+target-version = "py311"
+fix = false
+unsafe-fixes = false
+line-length = 120
+extend-exclude = []
+force-exclude = true
+lint.select = ["ALL"]
+lint.ignore = [
+    "D1",
+    "D203",
+    "D205",
+    "D213",
+    "FA102",
+    "ANN101",
+    "ANN102",
+    "ANN002",
+    "ANN401",
+    "TRY003",
+    "ANN204",
+    "EM",
+    "FBT",
+    "FIX",
+    "TD",
+    "S104",
+    "FA",
+    "PGH003",
+    "DTZ007",
+    "RUF003",
+    "PLR2004",
+    "B008",
+    "S101",
+    "INP001",
+    "ARG002",
+    "RUF002",
+    "N812",
+    "PLR0915",
+    "PLR0913",
+    "NPY002",
+    "C416"
+]
+
+[tool.ruff.lint.isort]
+no-lines-before = ["standard-library", "local-folder"]
+known-third-party = []
+known-local-folder = ["whole_app"]
+
+[tool.ruff.lint.pylint]
+allow-magic-value-types = ["int"]
+max-args = 7
+max-branches = 12
+max-bool-expr = 5
+max-public-methods = 5
+max-statements = 23
+
+[tool.mypy]
+disable_error_code = "import-untyped, no-redef, attr-defined, no-untyped-call"
+exclude = []
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+warn_no_return = true
+implicit_reexport = false
+strict_equality = true
 
 [build-system]
 requires = ["poetry-core"]

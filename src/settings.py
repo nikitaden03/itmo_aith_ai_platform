@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pydantic
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,7 +11,7 @@ class ConsumerSettings(BaseSettings):
         env_prefix="CONSUMER_",
         case_sensitive=False,
     )
-    
+
     # TODO
 
 
@@ -21,5 +22,18 @@ class ProducerSettings(BaseSettings):
         env_prefix="PRODUCER_",
         case_sensitive=False,
     )
-    
+
     # TODO
+
+
+class SttSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        extra="ignore",
+        env_file=Path.cwd() / ".env",
+        env_prefix="STT_",
+        case_sensitive=False,
+    )
+
+    api_key: str = pydantic.Field()
+    language: str = "ru-RU"
+    model_name: str = "general"

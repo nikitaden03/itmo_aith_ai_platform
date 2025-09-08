@@ -16,3 +16,13 @@ install:
 .PHONY: run
 run:
 	poetry run python -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+
+
+.PHONY: lint-init
+lint-init:
+	$(RUN) lintrunner init --config='./.linter.toml'
+
+
+.PHONY: lint
+lint:
+	$(RUN) lintrunner --force-color lint -a --config='./.linter.toml' -vv

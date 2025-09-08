@@ -1,5 +1,6 @@
 from io import BytesIO
+from pathlib import Path
 
 
-def get_audio_by_id(audio_id: str) -> BytesIO:
-    raise NotImplementedError()
+def get_audio_by_id(audio_id: str, path: Path) -> BytesIO:
+    raise NotImplementedError
